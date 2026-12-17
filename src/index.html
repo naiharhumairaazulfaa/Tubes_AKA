@@ -1,1 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Binary Search Iteratif vs Rekursif — Gaji Pokok Karyawan</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <span class="badge">Pencarian Gaji Pokok (Monthly Income)</span>
+        <h1>Binary Search Iteratif vs Rekursif</h1>
+        <p class="subtitle">
+          Pencarian Data Karyawan Berdasarkan Gaji Pokok (<code>Monthly Income</code>) — IBM HR Analytics Dataset
+        </p>
+      </div>
+      <div class="dataset-status" id="datasetStatus">
+        Memuat dataset...
+      </div>
+    </header>
 
+    <!-- Panel Kontrol Pengujian -->
+    <section class="card control-panel">
+      <h2>Konfigurasi Pencarian Binary Search</h2>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="sizePresetSelect">Ukuran Data Uji (N)</label>
+          <select id="sizePresetSelect">
+            <option value="100">100 (Sampling)</option>
+            <option value="500">500 (Sampling)</option>
+            <option value="1000">1.000 (Sampling)</option>
+            <option value="1470" selected>1.470 (Full Dataset Asli)</option>
+            <option value="3000">3.000 (Bootstrap / Duplikasi)</option>
+            <option value="5000">5.000 (Bootstrap / Duplikasi)</option>
+            <option value="10000">10.000 (Bootstrap / Duplikasi)</option>
+            <option value="custom">Custom N...</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="customSizeGroup" style="display: none;">
+          <label for="customSizeInput">Masukkan Nilai N Custom</label>
+          <input type="number" id="customSizeInput" min="1" max="200000" value="2500" />
+        </div>
+
+        <div class="form-group">
+          <label for="searchTargetInput">Target Gaji Pokok (Monthly Income)</label>
+          <input
+            type="number"
+            id="searchTargetInput"
+            min="0"
+            value="5993"
+            placeholder="Contoh: 5993"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="quickTargetSelect">Pilihan Cepat Gaji Pokok Asli</label>
+          <select id="quickTargetSelect">
+            <option value="">-- Pilih contoh gaji di dataset --</option>
+            <option value="2090">2.090 (Level 1 — Attrition Yes)</option>
+            <option value="2909">2.909 (Level 1 — Attrition No)</option>
+            <option value="5130">5.130 (Level 2 — Attrition No)</option>
+            <option value="5993" selected>5.993 (Level 2 — Attrition Yes)</option>
+            <option value="9526">9.526 (Level 3 — Attrition No)</option>
+            <option value="19999">19.999 (Gaji Maksimum Dataset)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="button-row">
+        <button id="runBtn" class="btn btn-primary" disabled>
+          Jalankan Binary Search (Iteratif &amp; Rekursif)
+        </button>
+        <button id="benchmarkBtn" class="btn btn-secondary" disabled>
+          Uji Multi-Ukuran (100 – 10.000)
+        </button>
+        <button id="resetBtn" class="btn btn-ghost">Reset Riwayat</button>
+      </div>
+
+      <p class="helper-note" id="modeInfo">
+        Mode data: <strong>Full Dataset Asli (1.470 baris)</strong>. Data diurutkan menaik (<code>ASC</code>) berdasarkan <code>Monthly Income</code> di luar blok pengukuran waktu Binary Search.
+      </p>
+    </section>
+
+    <!-- Kartu Ringkasan Hasil Running Time -->
+    <section class="metrics-grid">
+      <div class="card metric-card">
+        <span class="metric-label">Binary Search Iteratif</span>
+        <div class="metric-value" id="iterativeTime">-</div>
+        <span class="metric-sub" id="iterativeDetail">Belum dijalankan</span>
+      </div>
+
+      <div class="card metric-card">
+        <span class="metric-label">Binary Search Rekursif</span>
+        <div class="metric-value" id="recursiveTime">-</div>
+        <span class="metric-sub" id="recursiveDetail">Belum dijalankan</span>
+      </div>
+
+      <div class="card metric-card">
+        <span class="metric-label">Hasil Pencarian &amp; Selisih Waktu</span>
+        <div class="metric-value" id="comparisonSummary">-</div>
+        <span class="metric-sub" id="comparisonDetail">Menunggu hasil pencarian</span>
+      </div>
+    </section>
+
+    <!-- Grafik & Riwayat Pengujian -->
+    <section class="two-col-grid">
+      <div class="card">
+        <h2>Grafik Perbandingan Running Time (ms)</h2>
+        <p class="card-desc">
+          Waktu eksekusi murni Binary Search Iteratif vs Rekursif (<code>performance.now()</code>).
+        </p>
+        <div class="canvas-wrapper">
+          <canvas id="chartCanvas" width="560" height="280"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Riwayat Pengujian Binary Search</h2>
+        <p class="card-desc">Rekapitulasi hasil uji berbagai ukuran N untuk dokumentasi &amp; README.</p>
+        <div class="table-wrapper">
+          <table id="historyTable">
+            <thead>
+              <tr>
+                <th>Target Gaji</th>
+                <th>N</th>
+                <th>Metode Data</th>
+                <th>Cocok</th>
+                <th>Iteratif (ms)</th>
+                <th>Rekursif (ms)</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody">
+              <tr>
+                <td colspan="6" class="empty-cell">Belum ada pengujian dijalankan.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pratinjau Karyawan Ditemukan -->
+    <section class="card">
+      <div>
+        <h2>Daftar Karyawan dengan Gaji Pokok Sesuai Target</h2>
+        <p class="card-desc" id="previewSubtitle">
+          Menampilkan 20 baris pertama dari dataset bersih (terurut menaik berdasarkan Monthly Income).
+        </p>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Age</th>
+              <th>Gender</th>
+              <th>Department</th>
+              <th>Job Role</th>
+              <th>Job Level</th>
+              <th>Monthly Income</th>
+              <th>Years At Company</th>
+              <th>Over Time</th>
+              <th>Attrition</th>
+            </tr>
+          </thead>
+          <tbody id="dataPreviewBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
