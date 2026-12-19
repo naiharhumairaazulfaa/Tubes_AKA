@@ -1,4 +1,4 @@
-# Analisis Perbandingan Binary Search Iteratif dan Rekursif untuk Pencarian Data Karyawan Berdasarkan Gaji Pokok
+# Pencarian Gaji Karyawan dengan Binary Search Iteratif dan Rekursif 
 
 ## Nama Anggota dan NIM
 | Nama Anggota | NIM |
