@@ -1,7 +1,30 @@
 const $ = id => document.getElementById(id);
 const rp = x => x.toLocaleString('id-ID');
-// data asli diurutkan berdasarkan gaji pokok
-const urut = [...DATA_CSV].sort((p, q) => p.gaji - q.gaji);
+
+let urut = [];
+let data = [];
+let sink = 0;
+
+function parseCSV(text) {
+  const lines = text.trim().split(/\r?\n/);
+  if (lines.length < 2) return [];
+  const sep = ';';
+  const headers = lines[0].split(sep).map(h => h.trim().toLowerCase());
+  const idx = name => headers.indexOf(name);
+
+  return lines.slice(1)
+    .map(line => line.split(sep).map(c => c.trim()))
+    .filter(cols => cols.length >= headers.length)
+    .map((cols, i) => ({
+      id: i + 1,
+      dept: cols[idx('department')] ?? '',
+      jabatan: cols[idx('job role')] ?? '',
+      level: cols[idx('job level')] ?? '',
+      gaji: Number(String(cols[idx('monthly income')] ?? 0).replace(/[^\d.-]/g, ''))
+    }))
+    .filter(row => Number.isFinite(row.gaji) && row.gaji > 0);
+}
+
 // untuk uji: n <= jumlah data memakai data asli, selebihnya data buatan
 const buat = n => n <= urut.length
   ? urut.slice(0, n)
@@ -25,8 +48,6 @@ function rekursif(a, x, l = 0, r = a.length - 1) {
   if (a[m].gaji === x) return m;
   return a[m].gaji < x ? rekursif(a, x, m + 1, r) : rekursif(a, x, l, m - 1);
 }
-
-const data = urut;
 
 function tabel(awal, akhir) {
   $('tb').innerHTML = data.map((d, i) =>
@@ -59,16 +80,6 @@ function cari() {
     b.scrollTop = $('tb').rows[awal].offsetTop - 100;
   }
 }
-
-$('cari').onclick = cari;
-$('q').onkeydown = e => { if (e.key === 'Enter') cari(); };
-$('acak').onclick = () => {
-  $('q').value = data[Math.floor(Math.random() * data.length)].gaji;
-  cari();
-};
-tabel(-1, -1);
-
-let sink = 0;
 
 function ukur(f, a, x) {
   const N = 200000, t = [];
@@ -122,28 +133,52 @@ function analisis(ns, h, langkah) {
   $('eAkhir').textContent = 'Kedua versi memiliki kelas waktu yang sama. Iteratif lebih hemat memori, O(1) dibanding O(log n). Selisih waktu dapat berubah antar perangkat karena optimasi JavaScript di browser.';
 }
 
-$('uji').onclick = async () => {
-  for (let i = 0; i < 50000; i++) sink += iteratif(urut, i) + rekursif(urut, i); // pemanasan
-  const ns = [1, 10, 20, 50, 100, 500, 1000, 1470, 5000, 10000], h = [[], [], [], []], langkah = [];
-  $('uji').disabled = true;
-  $('hsl').innerHTML = '';
-  for (const n of ns) {
-    $('uji').textContent = 'Menguji n = ' + n;
-    await new Promise(r => setTimeout(r, 30));
-    const a = buat(n), best = a[(n - 1) >> 1].gaji, worst = a[n - 1].gaji + 1;
-    const v = [ukur(iteratif, a, best), ukur(iteratif, a, worst), ukur(rekursif, a, best), ukur(rekursif, a, worst)];
-    v.forEach((y, i) => h[i].push(y));
-    const log = [];
-    iteratif(a, worst, log);
-    langkah.push(log.length);
-    $('hsl').innerHTML += `<tr><td>${n}</td>${v.map(y => `<td>${y.toFixed(1)}</td>`).join('')}<td>${log.length}</td></tr>`;
+async function init() {
+  try {
+    const res = await fetch('../data/employee.csv');
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const text = await res.text();
+    urut = parseCSV(text).sort((p, q) => p.gaji - q.gaji);
+    data = urut;
+    tabel(-1, -1);
+  } catch (err) {
+    $('hasil').textContent = `Gagal memuat employee.csv: ${err.message}`;
   }
-  $('uji').disabled = false;
-  $('uji').textContent = 'Jalankan uji';
-  analisis(ns, h, langkah);
-};
 
-document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
-  document.querySelectorAll('section').forEach(x => x.hidden = x.id !== b.dataset.t);
-});
+  $('cari').onclick = cari;
+  $('q').onkeydown = e => { if (e.key === 'Enter') cari(); };
+  $('acak').onclick = () => {
+    if (!data.length) return;
+    $('q').value = data[Math.floor(Math.random() * data.length)].gaji;
+    cari();
+  };
+
+  $('uji').onclick = async () => {
+    if (!urut.length) return;
+    for (let i = 0; i < 50000; i++) sink += iteratif(urut, i) + rekursif(urut, i); // pemanasan
+    const ns = [1, 10, 20, 50, 100, 500, 1000, 1470, 5000, 10000], h = [[], [], [], []], langkah = [];
+    $('uji').disabled = true;
+    $('hsl').innerHTML = '';
+    for (const n of ns) {
+      $('uji').textContent = 'Menguji n = ' + n;
+      await new Promise(r => setTimeout(r, 30));
+      const a = buat(n), best = a[(n - 1) >> 1].gaji, worst = a[n - 1].gaji + 1;
+      const v = [ukur(iteratif, a, best), ukur(iteratif, a, worst), ukur(rekursif, a, best), ukur(rekursif, a, worst)];
+      v.forEach((y, i) => h[i].push(y));
+      const log = [];
+      iteratif(a, worst, log);
+      langkah.push(log.length);
+      $('hsl').innerHTML += `<tr><td>${n}</td>${v.map(y => `<td>${y.toFixed(1)}</td>`).join('')}<td>${log.length}</td></tr>`;
+    }
+    $('uji').disabled = false;
+    $('uji').textContent = 'Jalankan uji';
+    analisis(ns, h, langkah);
+  };
+
+  document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('section').forEach(x => x.hidden = x.id !== b.dataset.t);
+  });
+}
+
+init();
