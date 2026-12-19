@@ -1,177 +1,45 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Binary Search Iteratif vs Rekursif — Gaji Pokok Karyawan</title>
-  <link rel="stylesheet" href="style.css" />
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Cari Gaji Karyawan</title>
+    <meta name="claude:search" content="Web pencarian data payroll dengan binary search iteratif dan rekursif. Pengguna mencari gaji pokok, melihat langkah pencarian, dan membandingkan running time lewat grafik.">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="container">
-    <header class="header">
-      <div>
-        <span class="badge">Pencarian Gaji Pokok (Monthly Income)</span>
-        <h1>Binary Search Iteratif vs Rekursif</h1>
-        <p class="subtitle">
-          Pencarian Data Karyawan Berdasarkan Gaji Pokok (<code>Monthly Income</code>) — IBM HR Analytics Dataset
-        </p>
-      </div>
-      <div class="dataset-status" id="datasetStatus">
-        Memuat dataset...
-      </div>
+    <header>
+        <h1>Pencarian gaji karyawan dengan binary search iteratif dan rekursif</h1>
+        <p>Nama anggota: [isi nama anggota kelompok]</p>
     </header>
-
-    <!-- Panel Kontrol Pengujian -->
-    <section class="card control-panel">
-      <h2>Konfigurasi Pencarian Binary Search</h2>
-      <div class="form-grid">
-        <div class="form-group">
-          <label for="sizePresetSelect">Ukuran Data Uji (N)</label>
-          <select id="sizePresetSelect">
-            <option value="100">100 (Sampling)</option>
-            <option value="500">500 (Sampling)</option>
-            <option value="1000">1.000 (Sampling)</option>
-            <option value="1470" selected>1.470 (Full Dataset Asli)</option>
-            <option value="3000">3.000 (Bootstrap / Duplikasi)</option>
-            <option value="5000">5.000 (Bootstrap / Duplikasi)</option>
-            <option value="10000">10.000 (Bootstrap / Duplikasi)</option>
-            <option value="custom">Custom N...</option>
-          </select>
-        </div>
-
-        <div class="form-group" id="customSizeGroup" style="display: none;">
-          <label for="customSizeInput">Masukkan Nilai N Custom</label>
-          <input type="number" id="customSizeInput" min="1" max="200000" value="2500" />
-        </div>
-
-        <div class="form-group">
-          <label for="searchTargetInput">Target Gaji Pokok (Monthly Income)</label>
-          <input
-            type="number"
-            id="searchTargetInput"
-            min="0"
-            value="5993"
-            placeholder="Contoh: 5993"
-          />
-        </div>
-
-        <div class="form-group">
-          <label for="quickTargetSelect">Pilihan Cepat Gaji Pokok Asli</label>
-          <select id="quickTargetSelect">
-            <option value="">-- Pilih contoh gaji di dataset --</option>
-            <option value="2090">2.090 (Level 1 — Attrition Yes)</option>
-            <option value="2909">2.909 (Level 1 — Attrition No)</option>
-            <option value="5130">5.130 (Level 2 — Attrition No)</option>
-            <option value="5993" selected>5.993 (Level 2 — Attrition Yes)</option>
-            <option value="9526">9.526 (Level 3 — Attrition No)</option>
-            <option value="19999">19.999 (Gaji Maksimum Dataset)</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="button-row">
-        <button id="runBtn" class="btn btn-primary" disabled>
-          Jalankan Binary Search (Iteratif &amp; Rekursif)
-        </button>
-        <button id="benchmarkBtn" class="btn btn-secondary" disabled>
-          Uji Multi-Ukuran (100 – 10.000)
-        </button>
-        <button id="resetBtn" class="btn btn-ghost">Reset Riwayat</button>
-      </div>
-
-      <p class="helper-note" id="modeInfo">
-        Mode data: <strong>Full Dataset Asli (1.470 baris)</strong>. Data diurutkan menaik (<code>ASC</code>) berdasarkan <code>Monthly Income</code> di luar blok pengukuran waktu Binary Search.
-      </p>
-    </section>
-
-    <!-- Kartu Ringkasan Hasil Running Time -->
-    <section class="metrics-grid">
-      <div class="card metric-card">
-        <span class="metric-label">Binary Search Iteratif</span>
-        <div class="metric-value" id="iterativeTime">-</div>
-        <span class="metric-sub" id="iterativeDetail">Belum dijalankan</span>
-      </div>
-
-      <div class="card metric-card">
-        <span class="metric-label">Binary Search Rekursif</span>
-        <div class="metric-value" id="recursiveTime">-</div>
-        <span class="metric-sub" id="recursiveDetail">Belum dijalankan</span>
-      </div>
-
-      <div class="card metric-card">
-        <span class="metric-label">Hasil Pencarian &amp; Selisih Waktu</span>
-        <div class="metric-value" id="comparisonSummary">-</div>
-        <span class="metric-sub" id="comparisonDetail">Menunggu hasil pencarian</span>
-      </div>
-    </section>
-
-    <!-- Grafik & Riwayat Pengujian -->
-    <section class="two-col-grid">
-      <div class="card">
-        <h2>Grafik Perbandingan Running Time (ms)</h2>
-        <p class="card-desc">
-          Waktu eksekusi murni Binary Search Iteratif vs Rekursif (<code>performance.now()</code>).
-        </p>
-        <div class="canvas-wrapper">
-          <canvas id="chartCanvas" width="560" height="280"></canvas>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>Riwayat Pengujian Binary Search</h2>
-        <p class="card-desc">Rekapitulasi hasil uji berbagai ukuran N untuk dokumentasi &amp; README.</p>
-        <div class="table-wrapper">
-          <table id="historyTable">
-            <thead>
-              <tr>
-                <th>Target Gaji</th>
-                <th>N</th>
-                <th>Metode Data</th>
-                <th>Cocok</th>
-                <th>Iteratif (ms)</th>
-                <th>Rekursif (ms)</th>
-              </tr>
-            </thead>
-            <tbody id="historyBody">
-              <tr>
-                <td colspan="6" class="empty-cell">Belum ada pengujian dijalankan.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- Pratinjau Karyawan Ditemukan -->
-    <section class="card">
-      <div>
-        <h2>Daftar Karyawan dengan Gaji Pokok Sesuai Target</h2>
-        <p class="card-desc" id="previewSubtitle">
-          Menampilkan 20 baris pertama dari dataset bersih (terurut menaik berdasarkan Monthly Income).
-        </p>
-      </div>
-      <div class="table-wrapper">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Age</th>
-              <th>Gender</th>
-              <th>Department</th>
-              <th>Job Role</th>
-              <th>Job Level</th>
-              <th>Monthly Income</th>
-              <th>Years At Company</th>
-              <th>Over Time</th>
-              <th>Attrition</th>
-            </tr>
-          </thead>
-          <tbody id="dataPreviewBody"></tbody>
-        </table>
-      </div>
-    </section>
-  </div>
-
-  <script src="script.js"></script>
+    <nav><button data-t="cariT" class="on">Pencarian</button><button data-t="ujiT">Analisis perbandingan</button><button data-t="infoT">Tentang</button></nav>
+    <main>
+        <section id="cariT">
+            <div class="card"><h2>Cari berdasarkan gaji pokok</h2>
+            <div class="row"><input id="q" type="number" aria-label="Gaji pokok" placeholder="Contoh 5993"><button id="cari" class="utama">Cari gaji</button><button id="acak">Isi contoh gaji</button></div>
+            <p id="hasil" aria-live="polite">Hasil pencarian akan muncul di sini.</p><ol id="langkah"></ol></div>
+            <div class="card"><h2>Data payroll (terurut)</h2><div class="box"><table><thead><tr><th>No</th><th>ID</th><th>Departemen</th><th>Jabatan</th><th>Level</th><th>Gaji pokok</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+        </section>
+        <section id="ujiT" hidden>
+            <div class="card"><h2>Uji running time</h2><p>n = 1 sampai 10.000. Sumbu n memakai skala logaritmik, sehingga pertumbuhan O(log n) tampak mendekati garis lurus.</p><button id="uji" class="utama">Jalankan uji</button></div>
+            <div id="hasilUji" hidden>
+                <div class="dua">
+                    <div class="card"><h2>Worst case (ns)</h2><div id="gWorst"></div><p id="eWorst"></p></div>
+                    <div class="card"><h2>Best case (ns)</h2><div id="gBest"></div><p id="eBest"></p></div>
+                    <div class="card"><h2>Jumlah langkah worst case</h2><div id="gStep"></div><p id="eStep"></p></div>
+                    <div class="card"><h2>Kesimpulan</h2><p id="eAkhir"></p></div>
+                </div>
+                <div class="card"><h2>Angka hasil uji (ns)</h2><div class="box"><table><thead><tr><th>n</th><th>Iteratif best</th><th>Iteratif worst</th><th>Rekursif best</th><th>Rekursif worst</th><th>Langkah worst</th></tr></thead><tbody id="hsl"></tbody></table></div></div>
+            </div>
+        </section>
+        <section id="infoT" hidden>
+            <div class="card"><h2>Studi kasus</h2><p>Bagian SDM dan Penggajian perlu menemukan data karyawan dengan gaji pokok tertentu secara cepat dari 1.470 data payroll yang diurutkan berdasarkan gaji pokok.</p></div>
+            <div class="card"><h2>Dua versi algoritma</h2><p>Keduanya memeriksa data tengah, lalu membuang separuh data yang tidak mungkin berisi target. Best case O(1), average dan worst case O(log n).</p>
+            <p>Iteratif memakai perulangan dengan memori tambahan O(1). Rekursif memanggil dirinya sendiri dengan memori tumpukan O(log n). Rekurensnya T(n) = T(n/2) + 1, sehingga T(n) = O(log n).</p></div>
+            <div class="card"><h2>Referensi</h2><ol><li>Cormen, Leiserson, Rivest, Stein. Introduction to Algorithms, edisi ke-4. MIT Press, 2022.</li><li>Levitin, A. Introduction to the Design and Analysis of Algorithms, edisi ke-3. Pearson, 2012.</li><li>Dataset karyawan: [isi sumber file CSV]</li></ol></div>
+        </section>
+    </main>
+    <script src="data.js"></script>
+    <script src="script.js"></script>
 </body>
 </html>
