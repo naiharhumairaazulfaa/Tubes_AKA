@@ -10,7 +10,7 @@
 Aplikasi ini menguji pencarian data karyawan berdasarkan gaji pokok menggunakan dataset
 
 ## Tujuan
-- Mengimplementasikan **Binary Search Iteratif** dan **Binary Search Rekursif** (serta pengurutan awal di luar blok pengukuran waktu) dalam aplikasi web berbasis HTML, CSS, dan JavaScript murni.
+- Mengimplementasikan Binary Search Iteratif dan Binary Search Rekursif (serta pengurutan awal di luar blok pengukuran waktu) dalam aplikasi web berbasis HTML, CSS, dan JavaScript murni.
 - Membandingkan running time murni kedua versi Binary Search pada berbagai ukuran data uji (`n`) dari dataset asli.
 
 ## Struktur Folder
