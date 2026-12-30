@@ -49,7 +49,7 @@ Algoritma rekursif merupakan algoritma yang memanggil dirinya sendiri untuk mela
 ### 2. Algoritma Iteratif
 Algoritma iteratif merupakan algoritma yang menggunakan perulangan untuk melakukan pencarian data hingga kondisi tertentu terpenuhi.
 
-![Algoritma Iteratif](./screenshots/iteratif.jpg.png)
+![Algoritma Iteratif](./screenshots/iteratif.png)
 
 ## Hasil Pengujian dan Analisis
 ### 1. Angka Hasil Uji (ns)
