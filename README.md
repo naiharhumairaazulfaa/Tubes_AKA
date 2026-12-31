@@ -85,7 +85,7 @@ Saat ukuran data (n) naik dari 1 ke 10.000, jumlah langkahnya cuma naik dari 1 k
 - Worst Case — O(log n): Target tidak ada (atau di ujung), jadi ruang dibagi dua terus sampai l > r. Jumlah langkah maksimalnya sekitar ceil(log2(n + 1)).
 - Kompleksitas Ruang — O(1): Hanya pakai variabel tetap (l, r, m) tanpa menambah stack frame baru.
 
-### 2. Binary Search Iteratif
+### 2. Binary Search Rekursif 
 Fungsi memanggil dirinya sendiri untuk mempersempit rentang [l, r] sampai ketemu atau l > r.
 
 Relasi Rekurens & Penjelasan:

@@ -43,7 +43,7 @@ function iteratif(a, x, log) {
 }
 
 function rekursif(a, x, l = 0, r = a.length - 1) {
-  if (l > r) return -1;
+  if (l > r) return -1; 
   const m = (l + r) >> 1;
   if (a[m].gaji === x) return m;
   return a[m].gaji < x ? rekursif(a, x, m + 1, r) : rekursif(a, x, l, m - 1);
