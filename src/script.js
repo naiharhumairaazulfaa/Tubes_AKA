@@ -31,7 +31,7 @@ const buat = n => n <= urut.length
   : Array.from({ length: n }, (_, i) => ({ gaji: 1000 + i * 2 }));
 
 function iteratif(a, x, log) {
-  let l = 0, r = a.length - 1;
+ r = a.length - 1; let l = 0
   while (l <= r) {
     const m = (l + r) >> 1;
     if (log) log.push([l, m, r]);
